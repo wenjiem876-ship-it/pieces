@@ -1,0 +1,396 @@
+<html lang="en" vid="0"><head vid="1">
+    <meta charset="UTF-8" vid="2">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" vid="3">
+    <title vid="4">3D Wooden Furniture Assembly</title>
+    
+    <style vid="5">
+        :root {
+            --bg-color: #EDEBE6;
+            --grid-color: rgba(139, 69, 19, 0.08);
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at center, #F5F4F0 0%, #D8D5CD 100%);
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        #scene-wrapper {
+            position: absolute;
+            inset: 0;
+            cursor: grab;
+            overflow: hidden;
+        }
+
+        #scene-wrapper:active {
+            cursor: grabbing;
+        }
+
+        #scene {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 0;
+            height: 0;
+            transform-style: preserve-3d;
+            transform: scale(0.7) rotateX(-25deg) rotateY(-45deg);
+            will-change: transform;
+        }
+
+        #floor {
+            position: absolute;
+            width: 4000px;
+            height: 4000px;
+            left: -2000px;
+            top: -2000px;
+            transform: translateY(400px) rotateX(90deg);
+            background-image: 
+                linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px),
+                linear-gradient(to right, rgba(139, 69, 19, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(139, 69, 19, 0.03) 1px, transparent 1px);
+            background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+            background-position: center center;
+            pointer-events: none;
+            backface-visibility: visible;
+            box-shadow: inset 0 0 300px rgba(0,0,0,0.05);
+        }
+
+        .part-container {
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .slice {
+            position: absolute;
+            left: 0;
+            top: 0;
+            pointer-events: none;
+            overflow: visible;
+        }
+        
+        .slice use {
+            pointer-events: visiblePainted;
+            cursor: grab;
+            transition: stroke 0.2s, stroke-width 0.2s;
+        }
+
+        .part-container.active .slice use {
+            cursor: grabbing;
+        }
+
+        
+        .part-container.active .face-slice use {
+            stroke: #FFAA00;
+            stroke-width: 2px;
+        }
+    </style>
+</head>
+<body vid="6">
+    
+    <svg width="0" height="0" style="position:absolute; width:0; height:0; pointer-events:none;" vid="7">
+        <defs vid="8">
+            
+            <path id="shape-large" fill-rule="evenodd" d="M 0 50 A 50 50 0 0 1 100 50 L 100 120 L 92 120 L 92 130 L 84 130 L 84 120 L 76 120 L 76 50 A 26 26 0 0 0 24 50 L 24 120 L 16 120 L 16 130 L 8 130 L 8 120 L 0 120 Z M 15 110 A 3 3 0 1 0 9 110 A 3 3 0 1 0 15 110 Z M 91 110 A 3 3 0 1 0 85 110 A 3 3 0 1 0 91 110 Z" vid="9"></path>
+            
+            
+            <path id="shape-medium" fill-rule="evenodd" d="M 0 50 A 60 40 0 0 1 120 50 L 120 80 L 112 80 L 112 90 L 104 90 L 104 80 L 96 80 L 96 50 A 36 16 0 0 0 24 50 L 24 80 L 16 80 L 16 90 L 8 90 L 8 80 L 0 80 Z M 15 70 A 3 3 0 1 0 9 70 A 3 3 0 1 0 15 70 Z M 111 70 A 3 3 0 1 0 105 70 A 3 3 0 1 0 111 70 Z" vid="10"></path>
+            
+            
+            <path id="shape-small" fill-rule="evenodd" d="M 10 10 L 16 10 L 16 0 L 24 0 L 24 10 L 30 10 A 40 40 0 0 0 70 50 L 70 56 L 80 56 L 80 64 L 70 64 L 70 70 A 60 60 0 0 1 10 10 Z M 22 20 A 2 2 0 1 0 18 20 A 2 2 0 1 0 22 20 Z M 62 60 A 2 2 0 1 0 58 60 A 2 2 0 1 0 62 60 Z" vid="11"></path>
+
+            
+            <linearGradient id="wood-front" x1="0" y1="0" x2="1" y2="1" vid="12">
+                <stop offset="0%" stop-color="#8E4A23" vid="13"></stop>
+                <stop offset="15%" stop-color="#A65D32" vid="14"></stop>
+                <stop offset="35%" stop-color="#7B3A15" vid="15"></stop>
+                <stop offset="55%" stop-color="#9C5227" vid="16"></stop>
+                <stop offset="80%" stop-color="#6A2E0D" vid="17"></stop>
+                <stop offset="100%" stop-color="#5B290E" vid="18"></stop>
+            </linearGradient>
+            
+            
+            <linearGradient id="wood-side" x1="0" y1="0" x2="0" y2="1" vid="19">
+                <stop offset="0%" stop-color="#552810" vid="20"></stop>
+                <stop offset="50%" stop-color="#3D1A08" vid="21"></stop>
+                <stop offset="100%" stop-color="#280F03" vid="22"></stop>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <div id="scene-wrapper" vid="23">
+        <div id="scene" vid="24">
+            <div id="floor" vid="25"></div>
+        </div>
+    </div>
+
+    <script vid="26">
+        const scene = document.getElementById('scene');
+        const wrapper = document.getElementById('scene-wrapper');
+        const parts = [];
+
+        const GRID_SNAP = 10;
+        const ROTATION_SNAP = 45;
+
+        let sceneRx = -25;
+        let sceneRy = -45;
+        let sceneScale = 0.7;
+
+        let isOrbiting = false;
+        let isPartDragging = false;
+        let isPartRotating = false;
+        let activePart = null;
+
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+
+        const shapeDefs = {
+            large: { id: 'shape-large', w: 100, h: 130 },
+            medium: { id: 'shape-medium', w: 120, h: 90 },
+            small: { id: 'shape-small', w: 80, h: 80 }
+        };
+
+        
+        function createCurvedPart(typeStr, scale = 1) {
+            const def = shapeDefs[typeStr];
+            const container = document.createElement('div');
+            container.className = 'part-container';
+            
+            const targetThickness = 35 * scale; 
+            const maxSlices = 40; 
+            const totalSlices = Math.min(Math.ceil(targetThickness), maxSlices);
+            
+            
+            const stepZ = (targetThickness / totalSlices) / scale; 
+            
+            
+            const hueShift = (Math.random() - 0.5) * 15;
+            const brightness = 0.85 + Math.random() * 0.3;
+            
+            for (let i = 0; i <= totalSlices; i++) {
+                const isFace = (i === 0 || i === totalSlices);
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('class', 'slice' + (isFace ? ' face-slice' : ''));
+                svg.setAttribute('width', def.w);
+                svg.setAttribute('height', def.h);
+                svg.setAttribute('viewBox', `0 0 ${def.w} ${def.h}`);
+                
+                const zTranslate = (i - totalSlices/2) * stepZ;
+                svg.style.transform = `translate3d(-50%, -50%, ${zTranslate}px)`;
+                
+                const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+                use.setAttribute('href', '#' + def.id);
+                
+                if (isFace) {
+                    use.setAttribute('fill', 'url(#wood-front)');
+                    use.setAttribute('stroke', '#4A2008');
+                    use.setAttribute('stroke-width', '0.5');
+                } else {
+                    use.setAttribute('fill', 'url(#wood-side)');
+                    use.setAttribute('stroke', 'url(#wood-side)');
+                    use.setAttribute('stroke-width', '1.2'); 
+                }
+                
+                
+                use.style.filter = `hue-rotate(${hueShift}deg) brightness(${brightness})`;
+                
+                svg.appendChild(use);
+                container.appendChild(svg);
+            }
+            
+            scene.appendChild(container);
+            
+            const part = {
+                el: container,
+                scale: scale,
+                w: def.w * scale, 
+                h: def.h * scale, 
+                d: targetThickness,
+                x: (Math.random() - 0.5) * 800,
+                y: (Math.random() - 0.5) * 400 - 100, 
+                z: (Math.random() - 0.5) * 800,
+                rx: Math.random() * 360,
+                ry: Math.random() * 360,
+                rz: Math.random() * 360,
+                
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                vz: (Math.random() - 0.5) * 0.5,
+                vrx: (Math.random() - 0.5) * 0.6,
+                vry: (Math.random() - 0.5) * 0.6,
+                vrz: (Math.random() - 0.5) * 0.6,
+                isPlaced: false
+            };
+            
+            parts.push(part);
+            updateTransform(part);
+        }
+
+        function updateTransform(p) {
+            p.el.style.transform = `translate3d(${p.x}px, ${p.y}px, ${p.z}px) rotateX(${p.rx}deg) rotateY(${p.ry}deg) rotateZ(${p.rz}deg) scale(${p.scale})`;
+        }
+
+        function updateScene() {
+            scene.style.transform = `scale(${sceneScale}) rotateX(${sceneRx}deg) rotateY(${sceneRy}deg)`;
+        }
+
+        function getSceneDisplacement(dx, dy, rotX, rotY) {
+            const radX = rotX * Math.PI / 180;
+            const radY = rotY * Math.PI / 180;
+            
+            const y1 = dy * Math.cos(-radX) - 0 * Math.sin(-radX);
+            const z1 = dy * Math.sin(-radX) + 0 * Math.cos(-radX);
+            const x1 = dx;
+            
+            const x2 = x1 * Math.cos(-radY) + z1 * Math.sin(-radY);
+            const z2 = -x1 * Math.sin(-radY) + z1 * Math.cos(-radY);
+            
+            return { x: x2, y: y1, z: z2 };
+        }
+
+        
+        for (let i = 0; i < 4; i++) {
+            createCurvedPart('large', 2.0);
+            createCurvedPart('medium', 1.5);
+            createCurvedPart('small', 1.0);
+        }
+
+        
+        function animate() {
+            parts.forEach(p => {
+                if (!p.isPlaced) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.z += p.vz;
+                    p.rx += p.vrx;
+                    p.ry += p.vry;
+                    p.rz += p.vrz;
+                    
+                    const limitX = 600;
+                    const limitZ = 600;
+                    const limitYTop = -400;
+                    const limitYBottom = 300; 
+
+                    
+                    if (p.x > limitX || p.x < -limitX) p.vx *= -1;
+                    if (p.y > limitYBottom || p.y < limitYTop) p.vy *= -1;
+                    if (p.z > limitZ || p.z < -limitZ) p.vz *= -1;
+                    
+                    updateTransform(p);
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+
+        
+        wrapper.addEventListener('mousedown', (e) => {
+            e.preventDefault(); 
+            if (e.button === 1) return; 
+            
+            
+            const path = e.composedPath ? e.composedPath() : [];
+            const target = path.find(el => el.classList && el.classList.contains('part-container')) 
+                           || (e.target.closest ? e.target.closest('.part-container') : null);
+
+            if (target) {
+                activePart = parts.find(p => p.el === target);
+                activePart.isPlaced = true; 
+                activePart.el.classList.add('active');
+                
+                
+                scene.appendChild(activePart.el);
+                
+                if (e.button === 2) {
+                    isPartRotating = true;
+                } else {
+                    isPartDragging = true;
+                }
+            } else {
+                isOrbiting = true;
+            }
+            
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            const dx = e.clientX - lastMouseX;
+            const dy = e.clientY - lastMouseY;
+            
+            if (isOrbiting) {
+                sceneRy += dx * 0.5;
+                sceneRx -= dy * 0.5;
+                sceneRx = Math.max(-90, Math.min(90, sceneRx)); 
+                updateScene();
+            } else if (isPartDragging && activePart) {
+                const disp = getSceneDisplacement(dx, dy, sceneRx, sceneRy);
+                activePart.x += disp.x / sceneScale;
+                activePart.y += disp.y / sceneScale;
+                activePart.z += disp.z / sceneScale;
+                updateTransform(activePart);
+            } else if (isPartRotating && activePart) {
+                activePart.ry += dx * 0.5;
+                activePart.rx += dy * 0.5;
+                updateTransform(activePart);
+            }
+            
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (activePart) {
+                if (isPartDragging) {
+                    activePart.x = Math.round(activePart.x / GRID_SNAP) * GRID_SNAP;
+                    activePart.y = Math.round(activePart.y / GRID_SNAP) * GRID_SNAP;
+                    activePart.z = Math.round(activePart.z / GRID_SNAP) * GRID_SNAP;
+                } else if (isPartRotating) {
+                    activePart.rx = Math.round(activePart.rx / ROTATION_SNAP) * ROTATION_SNAP;
+                    activePart.ry = Math.round(activePart.ry / ROTATION_SNAP) * ROTATION_SNAP;
+                }
+                updateTransform(activePart);
+                activePart.el.classList.remove('active');
+                activePart = null;
+            }
+            
+            isPartDragging = false;
+            isPartRotating = false;
+            isOrbiting = false;
+        });
+
+        wrapper.addEventListener('wheel', (e) => {
+            const path = e.composedPath ? e.composedPath() : [];
+            const target = path.find(el => el.classList && el.classList.contains('part-container')) 
+                           || (e.target.closest ? e.target.closest('.part-container') : null);
+            
+            const part = target ? parts.find(p => p.el === target) : activePart;
+            
+            if (part) {
+                part.isPlaced = true;
+                if (e.shiftKey) {
+                    part.y += e.deltaY > 0 ? GRID_SNAP : -GRID_SNAP;
+                } else {
+                    part.rz += e.deltaY > 0 ? -ROTATION_SNAP : ROTATION_SNAP;
+                }
+                updateTransform(part);
+            } else {
+                sceneScale += e.deltaY > 0 ? -0.05 : 0.05;
+                sceneScale = Math.max(0.3, Math.min(sceneScale, 2.5));
+                updateScene();
+            }
+            e.preventDefault();
+        }, { passive: false });
+
+        window.addEventListener('contextmenu', e => e.preventDefault());
+
+    </script>
+
+</body></html>
